@@ -10,8 +10,8 @@ export function Modal({ title, onClose, children, footer, wide, sub }) {
     return () => window.removeEventListener('keydown', f);
   }, [onClose]);
   return (
-    <div className="overlay">
-      <div className={'modal' + (wide ? ' wide' : '')} role="dialog" aria-label={title}>
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <aside className={'modal drawer' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-h">
           <div>
             <h3>{title}</h3>
@@ -23,7 +23,7 @@ export function Modal({ title, onClose, children, footer, wide, sub }) {
         </div>
         <div className="modal-b">{children}</div>
         {footer && <div className="modal-f">{footer}</div>}
-      </div>
+      </aside>
     </div>
   );
 }
