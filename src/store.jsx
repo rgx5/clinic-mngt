@@ -48,7 +48,21 @@ export function StoreProvider({ children }) {
     setData(next);
   }, []);
 
+  // keep several tabs (e.g. reception + waiting-room TV) in sync
   useEffect(() => {
+    const f = (e) => {
+      if (e.key !== KEY || !e.newValue) return;
+      try {
+        const n = JSON.parse(e.newValue);
+        if (n?.data) { ref.current = n.data; setData(n.data); }
+      } catch (err) {}
+    };
+    window.addEventListener('storage', f);
+    return () => window.removeEventListener('storage', f);
+  }, []);
+
+  useEffect(() => {
+    if (window.location.hash.startsWith('#/display')) return; // the TV screen is read-only
     try {
       localStorage.setItem(KEY, JSON.stringify({ data, session }));
     } catch (e) {}

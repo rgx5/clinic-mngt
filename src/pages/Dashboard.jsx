@@ -109,7 +109,7 @@ export default function Dashboard() {
 
       <div className="drow2">
         <section className="dpanel">
-          <div className="dpanel-h"><h3>Live OPD · doctor queues</h3><span className="small muted">{inCons.length} in room · {waiting.length} waiting</span></div>
+          <div className="dpanel-h"><h3>Live OPD · doctor queues</h3><span className="small muted">{inCons.length} in room · {waiting.length} waiting · <a className="lnk" onClick={() => window.open('#/display', '_blank')}>Open token display</a></span></div>
           <div className="tbl-wrap">
             <table className="dtbl">
               <thead><tr><th>Doctor</th><th>Now in room</th><th>Waiting</th><th>Next token</th><th>Seen / booked</th></tr></thead>

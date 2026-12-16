@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Footprints, LogIn, Send, FlaskConical, TestTube, ClipboardCheck, Printer, Receipt, ArrowRight, Stethoscope } from 'lucide-react';
+import { Tv, FileText, Footprints, LogIn, Send, FlaskConical, TestTube, ClipboardCheck, Printer, Receipt, ArrowRight, Stethoscope } from 'lucide-react';
 import { useStore, go } from '../store';
 import { PageHead, Badge, Avatar } from '../components/ui';
 import { ResultsModal, NewOrderModal } from './Lab';
@@ -50,6 +50,7 @@ export default function Workflow() {
   return (
     <>
       <PageHead title="Reception workflow" sub="Register → check in → send to doctor → lab → report → bill. One click moves each patient to the next step.">
+        <button className="btn" onClick={() => window.open('#/display', '_blank')}><Tv size={16} /> Token display</button>
         <button className="btn" onClick={() => open('print', { kind: 'blank' })}><FileText size={16} /> Blank Rx paper</button>
         <button className="btn" onClick={() => open('book', { walkIn: true })}><Footprints size={16} /> Walk-in</button>
         <button className="btn primary" onClick={() => open('book')}>Book appointment</button>

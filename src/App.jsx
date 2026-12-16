@@ -6,6 +6,7 @@ import { Avatar, BrandMark } from './components/ui';
 import { RegisterModal, BookModal, NewInvoiceModal, InvoiceDetailModal, CertModal } from './components/Modals';
 import PrintModal from './components/Print';
 import Workflow from './pages/Workflow';
+import Display from './pages/Display';
 import Dashboard from './pages/Dashboard';
 import Patients from './pages/Patients';
 import PatientProfile from './pages/PatientProfile';
@@ -149,6 +150,7 @@ export default function App() {
   const route = useRoute();
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [route.join('/')]);
+  if (route[0] === 'display') return <Display />;
   if (!session) return <Login />;
 
   const page = route[0] || 'dashboard';
