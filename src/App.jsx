@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse, Workflow as WorkflowIcon } from 'lucide-react';
 import { useStore, useRoute, go } from './store';
 import { fmtDay, today, calcAge } from './utils';
 import { Avatar } from './components/ui';
 import { RegisterModal, BookModal, NewInvoiceModal, InvoiceDetailModal, CertModal } from './components/Modals';
 import PrintModal from './components/Print';
+import Workflow from './pages/Workflow';
 import Dashboard from './pages/Dashboard';
 import Patients from './pages/Patients';
 import PatientProfile from './pages/PatientProfile';
@@ -22,6 +23,7 @@ const ALL = ['Admin', 'Receptionist', 'Doctor'];
 const NAV = [
   ['Front desk', [
     ['dashboard', 'Dashboard', LayoutDashboard, ALL],
+    ['workflow', 'Workflow', WorkflowIcon, ['Admin', 'Receptionist']],
     ['patients', 'Patients', Users, ALL],
     ['appointments', 'Appointments', CalendarDays, ALL],
   ]],
@@ -61,7 +63,7 @@ function Login() {
           <h2 style={{ fontSize: 24 }}>Sign in to demo</h2>
           <p className="muted">Pick a role to explore. No password needed – this is a front-end demo with sample data.</p>
           {roles.map((r) => (
-            <button key={r.role} className="role-btn" onClick={() => { setSession(r); go('/dashboard'); }}>
+            <button key={r.role} className="role-btn" onClick={() => { setSession(r); go(r.role === 'Receptionist' ? '/workflow' : '/dashboard'); }}>
               <span className="kpi-i teal"><r.icon size={22} /></span>
               <span><b>{r.role}</b><div className="small muted">{r.text}</div></span>
             </button>
@@ -132,6 +134,7 @@ export default function App() {
   let view;
   switch (cur) {
     case 'patients': view = route[1] ? <PatientProfile id={route[1]} /> : <Patients />; break;
+    case 'workflow': view = <Workflow />; break;
     case 'appointments': view = <Appointments />; break;
     case 'consult': view = <Consultation apptId={route[1]} />; break;
     case 'lab': view = <Lab />; break;
