@@ -47,9 +47,9 @@ export default function Lab() {
                       <td className="nowrap">{fmtDate(l.date)}</td>
                       <td><Badge>{l.status}</Badge></td>
                       <td className="right nowrap">
-                        {l.status === 'Ordered' && <button className="btn sm primary" onClick={() => { updateLabOrder(l.id, { status: 'Sample Collected', collectedAt: nowTime() }); toast('Sample collected – ' + l.no); }}><TestTube size={14} /> Collect sample</button>}
-                        {l.status === 'Sample Collected' && <button className="btn sm primary" onClick={() => setEntry(l)}><ClipboardCheck size={14} /> Enter results</button>}
-                        {l.status === 'Completed' && <div className="flex gap8" style={{ justifyContent: 'flex-end' }}><button className="btn sm" onClick={() => setEntry(l)}>Edit</button><button className="btn sm" onClick={() => open('print', { kind: 'lab', orderId: l.id })}><Printer size={14} /> Report</button></div>}
+                        {l.status === 'Ordered' && <button className="btn sm amber" onClick={() => { updateLabOrder(l.id, { status: 'Sample Collected', collectedAt: nowTime() }); toast('Sample collected – ' + l.no); }}><TestTube size={14} /> Collect sample</button>}
+                        {l.status === 'Sample Collected' && <button className="btn sm purple" onClick={() => setEntry(l)}><ClipboardCheck size={14} /> Enter results</button>}
+                        {l.status === 'Completed' && <div className="flex gap8" style={{ justifyContent: 'flex-end' }}><button className="btn sm" onClick={() => setEntry(l)}>Edit</button><button className="btn sm green" onClick={() => open('print', { kind: 'lab', orderId: l.id })}><Printer size={14} /> Report</button></div>}
                       </td>
                     </tr>
                   );
@@ -71,7 +71,7 @@ export default function Lab() {
   );
 }
 
-function ResultsModal({ order, onClose }) {
+export function ResultsModal({ order, onClose }) {
   const { pt, updateLabOrder, toast, open } = useStore();
   const [tests, setTests] = useState(() => JSON.parse(JSON.stringify(order.tests)));
   const set = (ti, pi, v) => setTests((t) => t.map((x, i) => (i !== ti ? x : { ...x, params: x.params.map((p, j) => (j === pi ? { ...p, value: v } : p)) })));
@@ -106,9 +106,9 @@ function ResultsModal({ order, onClose }) {
   );
 }
 
-function NewOrderModal({ onClose }) {
+export function NewOrderModal({ onClose, patientId = '' }) {
   const { data, createLabOrder, toast } = useStore();
-  const [pid, setPid] = useState('');
+  const [pid, setPid] = useState(patientId);
   const [did, setDid] = useState(data.doctors[0].id);
   const [ids, setIds] = useState([]);
   const [bill, setBill] = useState(true);

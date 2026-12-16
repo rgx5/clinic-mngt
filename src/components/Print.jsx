@@ -48,6 +48,7 @@ function Sheet({ title, children, sub }) {
         </div>
       )}
       <div className="sheet-body">{children}</div>
+      <div className="sheet-wish">{data.clinic.wellWish ?? 'Get well soon!'}</div>
       <div className="sheet-foot">
         <div>{data.clinic.footer}</div>
         <div>
@@ -82,7 +83,7 @@ function PatientBox({ p, rows = [] }) {
   );
 }
 
-function RxSheet({ visit }) {
+function RxSheet({ visit, medsOnly }) {
   const { pt, dr } = useStore();
   const p = pt(visit.patientId);
   const d = dr(visit.doctorId);
@@ -103,20 +104,20 @@ function RxSheet({ visit }) {
         </div>
       </div>
       <PatientBox p={p} rows={[['Date', fmtDate(visit.date || today())], ['Visit', visit.id ? visit.id.toUpperCase() : 'Draft'], ['Room', d.room]]} />
-      <div className="vitals">
+      {!medsOnly && <div className="vitals">
         {[['BP', v.bp && v.bp + ' mmHg'], ['Pulse', v.pulse && v.pulse + ' /min'], ['Temp', v.temp && v.temp + ' °F'], ['SpO₂', v.spo2 && v.spo2 + ' %'], ['Weight', v.weight && v.weight + ' kg'], ['Height', v.height && v.height + ' cm']].map(([k, val]) => (
           <div key={k}>
             <span>{k}</span>
             <b>{val || '—'}</b>
           </div>
         ))}
-      </div>
+      </div>}
       {p?.allergies && (
         <div className="alert-line">
           <b>Known allergies:</b> {p.allergies}
         </div>
       )}
-      <div className="sec">
+      {!medsOnly && <div className="sec">
         <h4>Chief Complaints</h4>
         <p>{visit.complaints || '—'}</p>
         {visit.exam && (
@@ -129,7 +130,7 @@ function RxSheet({ visit }) {
         <p>
           <b>{visit.diagnosis || '—'}</b>
         </p>
-      </div>
+      </div>}
       <div className="rx-sym">℞</div>
       <table className="ptable">
         <thead>
@@ -164,13 +165,13 @@ function RxSheet({ visit }) {
           )}
         </tbody>
       </table>
-      {tests.length > 0 && (
+      {!medsOnly && tests.length > 0 && (
         <div className="sec">
           <h4>Investigations Advised</h4>
           <p>{tests.join(' · ')}</p>
         </div>
       )}
-      {visit.advice && (
+      {!medsOnly && visit.advice && (
         <div className="sec">
           <h4>Advice</h4>
           <ul>
@@ -194,6 +195,25 @@ function RxSheet({ visit }) {
           <div>Reg. No: {d.regNo}</div>
         </div>
       </div>
+    </Sheet>
+  );
+}
+
+function BlankSheet({ patientId, lines, patientStrip }) {
+  const { pt } = useStore();
+  const p = patientId ? pt(patientId) : null;
+  return (
+    <Sheet>
+      {patientStrip && (
+        <div className="pbox">
+          <div>
+            <b className="pn">{p ? p.name : 'Name: ______________________________'}</b>
+            <div>{p ? `${calcAge(p.dob)} yrs / ${p.gender} · UHID: ${p.uhid}` : 'Age / Sex: ______________   UHID: ______________'}</div>
+          </div>
+          <div className="pbox-r"><span>Date:</span> <b>{fmtDate(today())}</b></div>
+        </div>
+      )}
+      <div className={'blank-area' + (lines ? ' ruled' : '')} />
     </Sheet>
   );
 }
@@ -575,6 +595,9 @@ function CertSheet({ patientId, doctorId, days, from, reason }) {
 export default function PrintModal({ kind, onClose, ...pl }) {
   const { data, toast } = useStore();
   const [zoom, setZoom] = useState(1);
+  const [medsOnly, setMedsOnly] = useState(false);
+  const [lines, setLines] = useState(false);
+  const [strip, setStrip] = useState(true);
   useEffect(() => {
     const f = () => setZoom(Math.min(1, (window.innerWidth - 20) / 794));
     f();
@@ -583,7 +606,8 @@ export default function PrintModal({ kind, onClose, ...pl }) {
   }, []);
   let title = 'Print preview';
   let body = null;
-  if (kind === 'rx') { title = 'Prescription'; body = <RxSheet visit={pl.visit} />; }
+  if (kind === 'rx') { title = 'Prescription'; body = <RxSheet visit={pl.visit} medsOnly={medsOnly} />; }
+  if (kind === 'blank') { title = 'Blank letterhead paper'; body = <BlankSheet patientId={pl.patientId} lines={lines} patientStrip={strip} />; }
   if (kind === 'lab') { const o = data.labOrders.find((x) => x.id === pl.orderId); title = 'Lab report ' + o.no; body = <LabSheet order={o} />; }
   if (kind === 'invoice') { const i = data.invoices.find((x) => x.id === pl.invoiceId); title = 'Invoice ' + i.no; body = <InvoiceSheet inv={i} />; }
   if (kind === 'discharge') { const a = data.admissions.find((x) => x.id === pl.admissionId); title = 'Discharge summary'; body = <DischargeSheet adm={a} />; }
@@ -601,6 +625,11 @@ export default function PrintModal({ kind, onClose, ...pl }) {
     <div className="print-overlay">
       <div className="print-bar">
         <b className="grow">{title} · A4</b>
+        {kind === 'rx' && <label className="flex gap8 items-c small"><input type="checkbox" checked={medsOnly} onChange={(e) => setMedsOnly(e.target.checked)} /> Medicines only</label>}
+        {kind === 'blank' && <>
+          <label className="flex gap8 items-c small"><input type="checkbox" checked={strip} onChange={(e) => setStrip(e.target.checked)} /> Patient / date strip</label>
+          <label className="flex gap8 items-c small"><input type="checkbox" checked={lines} onChange={(e) => setLines(e.target.checked)} /> Ruled lines</label>
+        </>}
         <button className="btn primary" onClick={doPrint}>
           <Printer size={16} /> Print / Save PDF
         </button>
