@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse, Workflow as WorkflowIcon } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse, Workflow as WorkflowIcon, Plus, CalendarPlus, Footprints, ChevronDown, X } from 'lucide-react';
 import { useStore, useRoute, go } from './store';
 import { fmtDay, today, calcAge } from './utils';
 import { Avatar } from './components/ui';
@@ -102,6 +102,30 @@ function GlobalSearch() {
   );
 }
 
+function NewMenu() {
+  const { open, session } = useStore();
+  const [on, setOn] = useState(false);
+  const money = session.role !== 'Doctor';
+  const items = [
+    [UserPlus, 'Register patient', () => open('register')],
+    [CalendarPlus, 'Book appointment', () => open('book')],
+    [Footprints, 'Walk-in token', () => open('book', { walkIn: true })],
+    ...(money ? [[Receipt, 'New invoice', () => open('newInvoice')]] : []),
+  ];
+  return (
+    <div className="menu-wrap" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOn(false)}>
+      <button className="btn primary" onClick={() => setOn(!on)}><Plus size={16} /> New <ChevronDown size={14} /></button>
+      {on && (
+        <div className="menu">
+          {items.map(([Icon, label, fn]) => (
+            <button key={label} onClick={() => { setOn(false); fn(); }}><Icon size={16} /> {label}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ModalHost() {
   const { modals, close } = useStore();
   const noop = () => {};
@@ -147,26 +171,43 @@ export default function App() {
     default: view = <Dashboard />;
   }
 
+  const groups = NAV.map(([title, items]) => [title, items.filter((i) => i[3].includes(session.role))]).filter(([, items]) => items.length);
+  const label = (groups.flatMap(([, i]) => i).find((i) => i[0] === cur) || [])[1];
+
   return (
     <div className="app">
-      <header className="topnav">
-        <div className="tn-row">
-          <div className="brand">
-            <svg width="26" height="26" viewBox="0 0 46 46"><rect width="46" height="46" rx="10" fill="#1e3a8a" /><path d="M19 11h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff" /></svg>
-            <b>CareWell</b>
-          </div>
-          <nav className="nav">
-            {NAV.flatMap(([, items]) => items).filter((i) => i[3].includes(session.role)).map(([k, label]) => (
-              <a key={k} className={cur === k ? 'on' : ''} onClick={() => go('/' + k)}>{label}</a>
-            ))}
-          </nav>
-          <div className="grow" />
-          <GlobalSearch />
-          <span className="muted small hide-m">{session.name} · {session.role}</span>
-          <button className="btn ghost sm icon" title="Switch role" onClick={() => { setSession(null); }}><LogOut size={17} /></button>
+      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
+      <aside className={'side' + (menu ? ' open' : '')}>
+        <div className="side-brand">
+          <svg width="28" height="28" viewBox="0 0 46 46"><rect width="46" height="46" rx="11" fill="#2563eb" /><path d="M19 11h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff" /></svg>
+          <div><b>CareWell</b><div className="small">Clinic suite</div></div>
+          <button className="btn ghost sm icon menu-x" onClick={() => setMenu(false)} aria-label="Close menu"><X size={18} /></button>
         </div>
-      </header>
-      <main className="content">{view}</main>
+        <nav className="side-nav">
+          {groups.map(([title, items]) => (
+            <div key={title} className="side-grp">
+              <div className="side-t">{title}</div>
+              {items.map(([k, name, Icon]) => (
+                <a key={k} className={cur === k ? 'on' : ''} onClick={() => go('/' + k)}><Icon size={17} /> {name}</a>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="side-user">
+          <Avatar name={session.name} size={32} />
+          <div className="grow"><b>{session.name}</b><div className="small">{session.role}</div></div>
+          <button className="btn ghost sm icon" title="Sign out" onClick={() => setSession(null)}><LogOut size={16} /></button>
+        </div>
+      </aside>
+      <div className="main">
+        <header className="topbar">
+          <button className="btn ghost icon menu-btn" onClick={() => setMenu(true)} aria-label="Menu"><Menu size={20} /></button>
+          <div className="crumb">{label}</div>
+          <GlobalSearch />
+          <NewMenu />
+        </header>
+        <main className="content">{view}</main>
+      </div>
       <ModalHost />
       <div className="toasts">{toasts.map((t) => <div key={t.id} className={'toast ' + t.tone}>{t.msg}</div>)}</div>
     </div>

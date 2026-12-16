@@ -1,10 +1,9 @@
 import React from 'react';
-import { CalendarCheck, UserPlus, CalendarPlus, Footprints, Receipt } from 'lucide-react';
+import { CalendarCheck } from 'lucide-react';
 import { useStore, go } from '../store';
 import { today, addDays, fmtTime, inr, invTotals, nowTime, diffDays, parseD, fmtDay } from '../utils';
-import { PageHead, Badge, Empty } from '../components/ui';
+import { Badge, Empty } from '../components/ui';
 import ApptActions from '../components/ApptActions';
-import { Bars } from '../components/charts';
 
 export default function Dashboard() {
   const { data, session, pt, dr, open } = useStore();
@@ -41,43 +40,51 @@ export default function Dashboard() {
   ];
   const rows = tabs.find((t) => t[0] === tab)[2];
 
+  const attention = [
+    ['/lab', 'Lab orders pending', pendingLab.length],
+    ...(session.role !== 'Doctor' ? [['/pharmacy', 'Low or out of stock', low.length], ['/pharmacy', 'Expiring within 45 days', expiring.length]] : []),
+    ...(money ? [['/billing', `Unpaid invoices · ${inr(dues)}`, unpaid.length]] : []),
+  ].filter((x) => x[2] > 0);
+  const onDuty = data.doctors.filter((d) => d.days.includes(wd));
+
   return (
     <>
-      <PageHead title={`${greet}, ${session.first || session.name}`} sub={fmtDay(T)}>
-        <button className="btn" onClick={() => open('book', { walkIn: true })}><Footprints size={16} /> Walk-in token</button>
-        {money && <button className="btn" onClick={() => open('newInvoice')}><Receipt size={16} /> New invoice</button>}
-        <button className="btn" onClick={() => open('register')}><UserPlus size={16} /> Register patient</button>
-        <button className="btn primary" onClick={() => open('book')}><CalendarPlus size={16} /> New appointment</button>
-      </PageHead>
+      <div className="dhead">
+        <div>
+          <h1>{greet}, {session.first || session.name}</h1>
+          <div className="muted">{fmtDay(T)} · {live.length} patients today</div>
+        </div>
+        {session.role !== 'Doctor' && <button className="btn" onClick={() => go('/workflow')}>Open reception workflow</button>}
+      </div>
 
-      <div className="dstats">
-        <div><span>Booked</span><b>{live.length}</b></div>
-        <div><span>Waiting</span><b>{waiting.length}</b></div>
-        <div><span>In consultation</span><b>{inCons.length}</b></div>
-        <div><span>Completed</span><b>{done.length}</b></div>
-        {money && <div><span>Collected today</span><b>{inr(collected)}</b></div>}
-        <div><span>Beds</span><b>{occ} / {data.beds.length}</b></div>
+      <div className="dkpis">
+        <div className="dk hot"><span>Waiting now</span><b>{waiting.length}</b><small>checked in, not yet seen</small></div>
+        <div className="dk"><span>In consultation</span><b>{inCons.length}</b><small>{done.length} completed so far</small></div>
+        <div className="dk"><span>Today's appointments</span><b>{live.length}</b><small>{appts.length - live.length} cancelled / no-show</small></div>
+        {money ? <div className="dk"><span>Collected today</span><b>{inr(collected)}</b><small>{occ} of {data.beds.length} beds occupied</small></div>
+          : <div className="dk"><span>Beds occupied</span><b>{occ} / {data.beds.length}</b><small>inpatients</small></div>}
       </div>
 
       <div className="dlayout">
-        <section className="dmain">
-          <div className="dtabs">
-            {tabs.map(([k, label, list]) => (
-              <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label} ({list.length})</button>
-            ))}
+        <section className="dpanel">
+          <div className="dpanel-h">
+            <h3>Today's patient queue</h3>
+            <div className="seg">
+              {tabs.map(([k, label, list]) => (
+                <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label} · {list.length}</button>
+              ))}
+            </div>
           </div>
           <div className="tbl-wrap">
             <table className="dtbl">
-              <thead><tr><th>Token</th><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th><th style={{ textAlign: 'right' }}>Action</th></tr></thead>
+              <thead><tr><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th><th style={{ textAlign: 'right' }}>Action</th></tr></thead>
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id}>
-                    <td><b>#{a.token}</b></td>
                     <td style={{ cursor: 'pointer' }} onClick={() => go('/patients/' + a.patientId)}>
-                      <b>{pt(a.patientId).name}</b>
-                      <div className="small muted">{a.type} · {a.reason?.slice(0, 36)}</div>
+                      <div className="cell-p"><span className="tok sm">{a.token}</span><div><b>{pt(a.patientId).name}</b><div className="small muted">{a.reason?.slice(0, 40)}</div></div></div>
                     </td>
-                    <td className="small">{dr(a.doctorId).name.replace('Dr. ', 'Dr ')}</td>
+                    <td className="small nowrap">{dr(a.doctorId).name}</td>
                     <td className="nowrap">{fmtTime(a.time)}</td>
                     <td><Badge>{a.status}</Badge></td>
                     <td style={{ textAlign: 'right' }}><ApptActions a={a} doctorMode={session.role === 'Doctor'} /></td>
@@ -85,40 +92,35 @@ export default function Dashboard() {
                 ))}
               </tbody>
             </table>
-            {!rows.length && <Empty icon={CalendarCheck} title="Nothing here" text="Use ‘New appointment’ or ‘Walk-in token’." />}
+            {!rows.length && <Empty icon={CalendarCheck} title="Nothing here" text="Use the New button at the top to add a patient or appointment." />}
           </div>
         </section>
 
         <aside className="dside">
-          <section className="dsec">
-            <h4>Doctors</h4>
-            {data.doctors.map((d) => {
+          <section className="dpanel dsec">
+            <h4>Needs attention</h4>
+            {attention.map(([to, label, n]) => (
+              <div key={label} className="drow" onClick={() => go(to)}><span>{label}</span><span className="pill-n">{n}</span></div>
+            ))}
+            {!attention.length && <div className="alldone">All clear – nothing pending.</div>}
+          </section>
+          <section className="dpanel dsec">
+            <h4>Doctors on duty</h4>
+            {onDuty.map((d) => {
               const mine = appts.filter((a) => a.doctorId === d.id);
               const serving = mine.find((a) => a.status === 'In Consultation');
               const w = mine.filter((a) => a.status === 'Checked-in').length;
-              const onDuty = d.days.includes(wd);
               return (
                 <div key={d.id} className="drow" onClick={() => go('/appointments')}>
-                  <span>{d.name.replace('Dr. ', 'Dr ')}</span>
-                  <span className="muted small">{serving ? `In room · ${w} waiting` : !onDuty ? 'Off today' : w ? `${w} waiting` : 'Available'}</span>
+                  <span>{d.name}</span>
+                  <span className="muted small">{serving ? `In room${w ? ` · ${w} waiting` : ''}` : w ? `${w} waiting` : 'Available'}</span>
                 </div>
               );
             })}
-          </section>
-          <section className="dsec">
-            <h4>Needs attention</h4>
-            <div className="drow" onClick={() => go('/lab')}><span>Lab orders pending</span><b>{pendingLab.length}</b></div>
-            {session.role !== 'Doctor' && <div className="drow" onClick={() => go('/pharmacy')}><span>Low or out of stock</span><b>{low.length}</b></div>}
-            {session.role !== 'Doctor' && <div className="drow" onClick={() => go('/pharmacy')}><span>Expiring within 45 days</span><b>{expiring.length}</b></div>}
-            {money && <div className="drow" onClick={() => go('/billing')}><span>Invoices with dues ({inr(dues)})</span><b>{unpaid.length}</b></div>}
-          </section>
-          <section className="dsec">
-            <h4>Footfall · last 7 days</h4>
-            <Bars data={week} height={130} />
+            {!onDuty.length && <div className="alldone">No doctors scheduled today.</div>}
           </section>
         </aside>
       </div>
     </>
   );
 }
-
