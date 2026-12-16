@@ -9,14 +9,15 @@ const BLOOD = ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 export function RegisterModal({ onClose, onDone, patient }) {
   const { addPatient, updatePatient, toast, open, close } = useStore();
   const [f, setF] = useState(
-    patient || { name: '', gender: 'Male', age: '', dob: '', phone: '', email: '', address: '', bloodGroup: '', allergies: '', history: '', emergency: '', weight: '', height: '' }
+    patient || { name: '', gender: 'Male', age: '', dob: '', phone: '', email: '', address: '', bloodGroup: '', allergies: '', history: '', emergency: '', weight: '', height: '', abhaId: '', consent: { data: false, messages: true } }
   );
   const [book, setBook] = useState(false);
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   const age = f.dob ? calcAge(f.dob) : f.age;
-  const ok = f.name.trim() && f.phone.trim() && (f.dob || f.age !== '');
+  const abhaOk = !f.abhaId || /^\d{2}-?\d{4}-?\d{4}-?\d{4}$/.test(f.abhaId.trim());
+  const ok = f.name.trim() && f.phone.trim() && (f.dob || f.age !== '') && abhaOk && (patient || f.consent?.data);
   const save = () => {
-    const rec = { ...f, name: f.name.trim(), dob: f.dob || dobFromAge(f.age) };
+    const rec = { ...f, name: f.name.trim(), dob: f.dob || dobFromAge(f.age), consent: { ...f.consent, date: f.consent?.date || today() } };
     delete rec.age;
     if (patient) {
       updatePatient(patient.id, rec);
@@ -58,7 +59,12 @@ export function RegisterModal({ onClose, onDone, patient }) {
         <Field label="Address" full><input className="inp" value={f.address} onChange={(e) => set('address', e.target.value)} /></Field>
         <Field label="Known allergies"><input className="inp" value={f.allergies} onChange={(e) => set('allergies', e.target.value)} placeholder="e.g. Penicillin" /></Field>
         <Field label="Existing conditions / history"><input className="inp" value={f.history} onChange={(e) => set('history', e.target.value)} placeholder="e.g. Hypertension, Diabetes" /></Field>
-        <Field label="Emergency contact" full><input className="inp" value={f.emergency} onChange={(e) => set('emergency', e.target.value)} placeholder="Name – phone" /></Field>
+        <Field label="Emergency contact"><input className="inp" value={f.emergency} onChange={(e) => set('emergency', e.target.value)} placeholder="Name – phone" /></Field>
+        <Field label="ABHA ID (optional)" hint={abhaOk ? '14 digits, e.g. 12-3456-7890-1234' : ''}><input className="inp" style={abhaOk ? {} : { borderColor: '#dc2626' }} value={f.abhaId || ''} onChange={(e) => set('abhaId', e.target.value)} placeholder="12-3456-7890-1234" />{!abhaOk && <div className="small red-t">Enter a valid 14-digit ABHA number</div>}</Field>
+        <Field label="Consent" full>
+          <label className="flex gap8 items-c small"><input type="checkbox" checked={!!f.consent?.data} onChange={(e) => set('consent', { ...f.consent, data: e.target.checked })} /> Patient consents to storage of their health records <span className="req">*</span></label>
+          <label className="flex gap8 items-c small mt8"><input type="checkbox" checked={!!f.consent?.messages} onChange={(e) => set('consent', { ...f.consent, messages: e.target.checked })} /> Patient agrees to receive appointment, report and follow-up messages (WhatsApp / SMS)</label>
+        </Field>
       </div>
     </Modal>
   );

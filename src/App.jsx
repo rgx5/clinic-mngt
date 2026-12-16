@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse, Workflow as WorkflowIcon, Plus, CalendarPlus, Footprints, ChevronDown, X } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse, Workflow as WorkflowIcon, Plus, Wallet, ScrollText, MessageCircle, CalendarPlus, Footprints, ChevronDown, X } from 'lucide-react';
 import { useStore, useRoute, go } from './store';
 import { fmtDay, today, calcAge } from './utils';
 import { Avatar, BrandMark } from './components/ui';
@@ -7,6 +7,10 @@ import { RegisterModal, BookModal, NewInvoiceModal, InvoiceDetailModal, CertModa
 import PrintModal from './components/Print';
 import Workflow from './pages/Workflow';
 import Display from './pages/Display';
+import Comms from './pages/Comms';
+import Portal from './pages/Portal';
+import Expenses from './pages/Expenses';
+import Audit from './pages/Audit';
 import Dashboard from './pages/Dashboard';
 import Patients from './pages/Patients';
 import PatientProfile from './pages/PatientProfile';
@@ -26,6 +30,7 @@ const NAV = [
     ['dashboard', 'Dashboard', LayoutDashboard, ALL],
     ['workflow', 'Workflow', WorkflowIcon, ['Admin', 'Receptionist']],
     ['patients', 'Patients', Users, ALL],
+    ['comms', 'Messages', MessageCircle, ['Admin', 'Receptionist']],
     ['appointments', 'Appointments', CalendarDays, ALL],
   ]],
   ['Clinical', [
@@ -36,10 +41,12 @@ const NAV = [
   ['Operations', [
     ['pharmacy', 'Pharmacy', Pill, ['Admin', 'Receptionist']],
     ['billing', 'Billing', Receipt, ['Admin', 'Receptionist']],
+    ['expenses', 'Expenses', Wallet, ['Admin', 'Receptionist']],
     ['doctors', 'Doctors', Contact, ['Admin', 'Receptionist']],
   ]],
   ['Management', [
     ['reports', 'Reports', BarChart3, ['Admin']],
+    ['audit', 'Audit log', ScrollText, ['Admin']],
     ['settings', 'Settings', Cog, ['Admin']],
   ]],
 ];
@@ -69,6 +76,7 @@ function Login() {
               <span><b>{r.role}</b><div className="small muted">{r.text}</div></span>
             </button>
           ))}
+          <button className="btn mt16" style={{ width: '100%', justifyContent: 'center' }} onClick={() => go('/portal')}>Patient portal / online booking →</button>
           <p className="small muted mt16">Demo data resets every day. Changes you make are saved in this browser only.</p>
         </div>
       </div>
@@ -151,6 +159,7 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [route.join('/')]);
   if (route[0] === 'display') return <Display />;
+  if (route[0] === 'portal') return <><Portal /><ModalHost /></>;
   if (!session) return <Login />;
 
   const page = route[0] || 'dashboard';
@@ -161,6 +170,9 @@ export default function App() {
   switch (cur) {
     case 'patients': view = route[1] ? <PatientProfile id={route[1]} /> : <Patients />; break;
     case 'workflow': view = <Workflow />; break;
+    case 'expenses': view = <Expenses />; break;
+    case 'audit': view = <Audit />; break;
+    case 'comms': view = <Comms />; break;
     case 'appointments': view = <Appointments />; break;
     case 'consult': view = <Consultation apptId={route[1]} />; break;
     case 'lab': view = <Lab />; break;

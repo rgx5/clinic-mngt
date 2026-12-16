@@ -175,6 +175,8 @@ export function makeSeed() {
     footer: 'This is a computer generated document. Valid without signature unless stated otherwise.',
     wellWish: 'Get well soon! Wishing you good health.',
     showLetterhead: true,
+    pharmacyGst: 12,
+    bankHint: '',
   };
 
   const patients = PATIENTS.map((p, i) => {
@@ -197,6 +199,8 @@ export function makeSeed() {
       emergency: `${pick(['Spouse', 'Son', 'Daughter', 'Brother', 'Father', 'Mother'])} – +91 9${rint(100, 999)}${rint(10000, 99999)}`,
       weight: adult ? rint(52, 86) : Math.round(age * 2.6 + 9),
       height: adult ? rint(150, 178) : Math.round(age * 6 + 75),
+      abhaId: '',
+      consent: { data: true, messages: true },
       registeredOn: addDays(T, -rint(5, 70)),
     };
   });
@@ -266,7 +270,12 @@ export function makeSeed() {
 
   const addAppt = (date, doc, time, pid, status, reason, type = 'New') => {
     const a = { id: 'a' + (appointments.length + 1), patientId: pid, doctorId: doc.id, date, time, type, status, token: issueToken(doc.id, date), reason };
-    if (status === 'Checked-in' || status === 'In Consultation') a.checkedInAt = time;
+    if (['Checked-in', 'In Consultation', 'Completed'].includes(status)) a.checkedInAt = time;
+    if (['In Consultation', 'Completed'].includes(status)) {
+      const [h, m] = time.split(':').map(Number);
+      const t = h * 60 + m + rint(4, 32);
+      a.startedAt = `${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`;
+    }
     appointments.push(a);
     return a;
   };
@@ -399,5 +408,28 @@ export function makeSeed() {
     { id: 'doc3', patientId: 'p14', name: 'Previous_discharge_card_2025.pdf', type: 'Discharge', date: addDays(T, -50), size: '620 KB' },
   ];
 
-  return { seedDate: T, clinic, doctors: DOCTORS, patients, appointments, visits, labOrders, labCatalog: LAB_CATALOG, services: SERVICES, invoices, medicines, beds: BEDS, admissions: adms, documents };
+  const templates = [
+    { id: 'tp1', name: 'Viral fever', diagnosis: 'Viral fever', rx: [rx('Paracetamol 650mg', '1 tab', '1-1-1', '3 days', 'After food'), rx('Cetirizine 10mg', '1 tab', '0-0-1', '3 days', 'At bedtime')], tests: ['t1'], advice: 'Plenty of oral fluids\nRest for 2–3 days\nReturn if fever persists beyond 3 days' },
+    { id: 'tp2', name: 'Acute gastritis', diagnosis: 'Acute gastritis', rx: [rx('Pantoprazole 40mg', '1 tab', '1-0-0', '7 days', 'Before food'), rx('Domperidone 10mg', '1 tab', '1-0-1', '5 days', 'Before food')], tests: [], advice: 'Avoid spicy and oily food\nSmall frequent meals\nAvoid tea/coffee on empty stomach' },
+    { id: 'tp3', name: 'Upper respiratory infection', diagnosis: 'Upper respiratory tract infection', rx: [rx('Cetirizine 10mg', '1 tab', '0-0-1', '5 days', 'At bedtime'), rx('Paracetamol 650mg', '1 tab', 'SOS', '3 days', 'After food')], tests: [], advice: 'Steam inhalation twice daily\nWarm saline gargles\nAvoid cold drinks' },
+    { id: 'tp4', name: 'Hypertension follow-up', diagnosis: 'Essential hypertension', rx: [rx('Amlodipine 5mg', '1 tab', '1-0-0', '30 days', 'After food')], tests: ['t5'], advice: 'Low salt diet\nDaily 30 min walk\nCheck BP at home weekly' },
+    { id: 'tp5', name: 'Type 2 diabetes follow-up', diagnosis: 'Type 2 diabetes mellitus', rx: [rx('Metformin 500mg', '1 tab', '1-0-1', '30 days', 'After food')], tests: ['t2', 't4'], advice: 'Diabetic diet, avoid sugar\nDaily walking\nFoot care' },
+    { id: 'tp6', name: 'Acute gastroenteritis', diagnosis: 'Acute gastroenteritis', rx: [rx('ORS Sachet', '1 sachet', 'SOS', '3 days', 'With water'), rx('Ondansetron 4mg', '1 tab', '1-0-1', '2 days', 'Before food')], tests: [], advice: 'Boiled water only\nORS after every loose stool\nBland diet' },
+  ];
+  let eN = 0;
+  const mkExp = (daysAgo, cat, desc, amt, mode) => ({ id: 'e' + ++eN, date: addDays(T, -daysAgo), category: cat, desc, amount: amt, mode });
+  const expenses = [
+    mkExp(2, 'Medicines & consumables', 'Wholesale medicine purchase', 14500, 'UPI'), mkExp(4, 'Salaries', 'Support staff – advance', 18000, 'Bank'),
+    mkExp(6, 'Utilities', 'Electricity bill', 6200, 'UPI'), mkExp(9, 'Rent', 'Clinic rent', 35000, 'Bank'),
+    mkExp(11, 'Lab reagents', 'CBC & biochemistry reagents', 9800, 'UPI'), mkExp(14, 'Maintenance', 'AC servicing', 2400, 'Cash'),
+    mkExp(17, 'Medicines & consumables', 'Syringes, gloves, dressings', 5100, 'Cash'), mkExp(21, 'Marketing', 'Local health camp banners', 3500, 'Cash'),
+    mkExp(25, 'Utilities', 'Internet & phone', 1800, 'UPI'),
+  ];
+  const invT = (i) => i.items.reduce((t, x) => t + x.qty * x.rate, 0) - (i.discount || 0);
+  const withPt = invoices.filter((i) => i.patientId && invT(i) > 900);
+  const claims = [withPt[3], withPt[8]].filter(Boolean).map((i, k) => ({
+    id: 'c' + (k + 1), invoiceId: i.id, patientId: i.patientId, payer: k ? 'PM-JAY (Ayushman Bharat)' : 'Star Health', kind: k ? 'PM-JAY' : 'Insurance',
+    policyNo: k ? 'PMJAY-MH-7741' : 'SH-2290417', claimAmt: invT(i), status: k ? 'Approved' : 'Submitted', date: addDays(T, -3 - k * 6), note: k ? 'Approved – awaiting settlement' : '',
+  }));
+  return { seedDate: T, templates, expenses, claims, messages: [], audit: [], clinic, doctors: DOCTORS, patients, appointments, visits, labOrders, labCatalog: LAB_CATALOG, services: SERVICES, invoices, medicines, beds: BEDS, admissions: adms, documents };
 }

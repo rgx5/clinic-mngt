@@ -16,7 +16,7 @@ const Kpi = ({ label, value, sub, tone }) => (
 );
 
 export default function Dashboard() {
-  const { data, session, pt, dr, patchAppt, toast } = useStore();
+  const { data, session, pt, dr } = useStore();
   const [, setTick] = useState(0);
   const [tab, setTab] = useState('all');
   const T = today();
@@ -60,10 +60,7 @@ export default function Dashboard() {
   const tmrw = addDays(T, 1);
   const tmrwAppts = data.appointments.filter((a) => a.date === tmrw && a.status === 'Scheduled' && mine(a));
   const toRemind = tmrwAppts.filter((a) => !a.reminded);
-  const sendReminders = () => {
-    toRemind.forEach((a) => patchAppt(a.id, { reminded: true }));
-    toast(`${toRemind.length} reminder${toRemind.length > 1 ? 's' : ''} marked as sent (demo – no real SMS/WhatsApp is sent)`);
-  };
+  const sendReminders = () => go('/comms');
 
   const low = data.medicines.filter((m) => m.stock <= m.reorder);
   const expiring = data.medicines.filter((m) => m.stock > 0 && diffDays(T, m.expiry) <= 45);
@@ -192,7 +189,7 @@ export default function Dashboard() {
             <div style={{ padding: '14px 20px' }}>
               <div className="flex between items-c">
                 <div><b style={{ fontSize: 22 }}>{tmrwAppts.length}</b> <span className="muted">appointments</span><div className="small muted">{tmrwAppts.length - toRemind.length} reminded · {toRemind.length} pending</div></div>
-                <button className="btn green sm" disabled={!toRemind.length} onClick={sendReminders}><BellRing size={14} /> Send reminders</button>
+                <button className="btn green sm" onClick={sendReminders}><BellRing size={14} /> Open messages</button>
               </div>
             </div>
           </section>
