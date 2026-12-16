@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { LogIn, ArrowRightCircle, Stethoscope, Receipt, Ban, UserX, MoreHorizontal } from 'lucide-react';
 import { useStore, go } from '../store';
 
-function More({ items }) {
+export function More({ items }) {
   const [on, setOn] = useState(false);
   return (
     <span className="more menu-wrap" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOn(false)}>

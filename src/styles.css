@@ -431,3 +431,47 @@ textarea.inp { resize: vertical; min-height: 64px; }
 .dhead h1 { font-weight: 800; letter-spacing: -.025em; }
 .dpanel-h h3, .card-h h3 { font-weight: 700; letter-spacing: -.01em; }
 .kc-v { font-weight: 800; letter-spacing: -.03em; }
+
+/* ---------- prescription pad (A4) ---------- */
+.sheet.rxpad { padding: 0; height: 296.5mm; min-height: 296.5mm; overflow: hidden; display: block; color: #111; font-family: 'Inter', sans-serif; }
+.rxpad .rp-top { position: absolute; left: 0; top: 0; width: 210mm; height: 22mm; }
+.rxpad .rp-head { position: absolute; left: 14mm; top: 15mm; max-width: 125mm; }
+.rxpad .rp-name { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 25px; color: #1d4f91; font-weight: 400; line-height: 1.1; letter-spacing: -.01em; }
+.rxpad .rp-name b { font-weight: 800; }
+.rxpad .rp-dept { color: #d6182c; font-weight: 700; font-size: 13px; margin: 3px 0 2px; }
+.rxpad .rp-qual { font-size: 11.5px; line-height: 1.4; color: #222; }
+.rxpad .rp-logo { position: absolute; right: 16mm; top: 12mm; }
+.rxpad .rp-body { position: absolute; left: 14mm; right: 14mm; top: 60mm; bottom: 44mm; display: flex; }
+.rxpad .rp-left { flex: 1; position: relative; }
+.rxpad .rp-rx { font-size: 46px; font-weight: 800; color: #1d4f91; line-height: 1; }
+.rxpad .rp-date { position: absolute; right: 6mm; top: 2mm; display: flex; gap: 6px; align-items: flex-end; width: 62mm; font-size: 11px; font-weight: 700; }
+.rxpad .rp-divider { width: 0; border-left: 1.4px solid #222; margin: 0 6mm; }
+.rxpad .rp-right { width: 60mm; display: flex; flex-direction: column; gap: 9mm; padding-top: 2mm; }
+.rxpad .rp-f { font-size: 11px; font-weight: 700; display: flex; gap: 6px; align-items: flex-end; }
+.rxpad .rp-f span { white-space: nowrap; }
+.rxpad .rp-line { flex: 1; border-bottom: 1px solid #333; min-height: 16px; padding: 0 3px 1px; font-size: 12px; }
+.rxpad .rp-date .rp-line { min-width: 30mm; }
+.rxpad .rp-allergy { background: #fde4e4; color: #b91c1c; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 4px; }
+.rxpad .rp-bot { position: absolute; left: 0; bottom: 0; width: 210mm; height: 24mm; }
+.rxpad .rp-foot { position: absolute; left: 14mm; right: 14mm; bottom: 12mm; display: flex; align-items: flex-end; gap: 10mm; font-size: 11px; }
+.rxpad .rp-sched { flex: none; width: 52mm; line-height: 1.8; }
+.rxpad .rp-sched svg { vertical-align: -1px; }
+.rxpad .rp-contact { flex: 1; display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; padding-bottom: 2mm; }
+.rxpad .rp-pin { width: 26px; height: 26px; border-radius: 50%; background: #1d4f91; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; margin-top: -4px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #d6182c; }
+.rxpad .rp-qr { flex: none; width: 21mm; height: 21mm; background: #fff; padding: 1.5mm; border-radius: 3mm; align-self: flex-end; margin-bottom: 1mm; }
+.rxpad .rp-qr svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- reception desk ---------- */
+.steps { display: grid; grid-template-columns: 1.1fr repeat(6, 1fr); gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 18px; }
+.step { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border: 0; border-left: 1px solid var(--line); cursor: pointer; text-align: left; font: inherit; position: relative; border-bottom: 3px solid transparent; }
+.step:first-child { border-left: 0; }
+.step:hover { background: #faf8f4; }
+.step.on { background: #fbfaf7; border-bottom-color: var(--c, #14212b); }
+.step.all.on { border-bottom-color: #14212b; }
+.st-n { min-width: 34px; height: 34px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; flex: none; font-family: 'Plus Jakarta Sans', sans-serif; }
+.st-t b { display: block; font-size: 13.5px; } .st-t small { color: var(--mute); font-size: 11.5px; }
+.stg { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 12.5px; }
+.stg::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.tok.lab { background: #0e8f84; font-size: 10px; }
+@media (max-width: 1250px) { .steps { grid-template-columns: repeat(4, 1fr); } .step { border-top: 1px solid var(--line); } }
+@media (max-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); } }
