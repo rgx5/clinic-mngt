@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse, Workflow as WorkflowIcon, Plus, CalendarPlus, Footprints, ChevronDown, X } from 'lucide-react';
 import { useStore, useRoute, go } from './store';
 import { fmtDay, today, calcAge } from './utils';
-import { Avatar } from './components/ui';
+import { Avatar, BrandMark } from './components/ui';
 import { RegisterModal, BookModal, NewInvoiceModal, InvoiceDetailModal, CertModal } from './components/Modals';
 import PrintModal from './components/Print';
 import Workflow from './pages/Workflow';
@@ -53,7 +53,7 @@ function Login() {
   return (
     <div className="login">
       <div className="login-l">
-        <div className="flex gap12 items-c"><svg width="52" height="52" viewBox="0 0 46 46"><circle cx="23" cy="23" r="22" fill="#0e8f84" /><path d="M19 11h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff" /></svg><b style={{ color: '#fff', fontSize: 20 }}>{data.clinic.name}</b></div>
+        <div className="flex gap12 items-c"><BrandMark size={52} /><b style={{ color: '#fff', fontSize: 20 }}>OneSyncERP Clinic</b></div>
         <h1>One desk for your whole clinic.</h1>
         <p style={{ maxWidth: 440, fontSize: 16 }}>Reception queue, patient records, consultations, lab, pharmacy, billing and IPD – with A4 prescriptions, lab reports, invoices and discharge summaries ready to print.</p>
         <div className="flex gap8 wrap"><span className="chip">OPD</span><span className="chip">IPD</span><span className="chip">Lab</span><span className="chip">Pharmacy</span><span className="chip">Billing</span></div>
@@ -179,7 +179,7 @@ export default function App() {
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <aside className={'side' + (menu ? ' open' : '')}>
         <div className="side-brand">
-          <svg width="28" height="28" viewBox="0 0 46 46"><rect width="46" height="46" rx="11" fill="#2563eb" /><path d="M19 11h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff" /></svg>
+          <BrandMark size={32} />
           <div><b>OneSyncERP</b><div className="small">Clinic</div></div>
           <button className="btn ghost sm icon menu-x" onClick={() => setMenu(false)} aria-label="Close menu"><X size={18} /></button>
         </div>

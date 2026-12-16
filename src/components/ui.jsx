@@ -196,3 +196,16 @@ export function RxEditor({ rows, onChange }) {
     </div>
   );
 }
+
+// OneSyncERP mark: sync ring (two arrows) around a medical cross
+export const BrandMark = ({ size = 28 }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40" aria-label="OneSyncERP Clinic">
+    <defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3b82f6" /><stop offset="1" stopColor="#1e3a8a" /></linearGradient></defs>
+    <rect width="40" height="40" rx="10" fill="url(#bm)" />
+    <g fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9.5 18.5A11 11 0 0 1 28.6 11.4" /><path d="M29.5 7v5.2h-5.2" />
+      <path d="M30.5 21.5A11 11 0 0 1 11.4 28.6" /><path d="M10.5 33v-5.2h5.2" />
+    </g>
+    <path d="M18.4 15.5h3.2v2.9h2.9v3.2h-2.9v2.9h-3.2v-2.9h-2.9v-3.2h2.9z" fill="#fff" />
+  </svg>
+);
