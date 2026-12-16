@@ -2,7 +2,7 @@ import React, { createContext, useContext, useRef, useState, useEffect, useMemo,
 import { makeSeed } from './seed';
 import { nid, today, nowTime, diffDays } from './utils';
 
-const KEY = 'carewell-hms-demo-v1';
+const KEY = 'onesync-erp-clinic-v1';
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 

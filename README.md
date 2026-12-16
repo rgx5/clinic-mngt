@@ -1,4 +1,4 @@
-# CareWell HMS – Clinic Management System (front-end demo)
+# OneSyncERP Clinic – Clinic Management System (front-end demo)
 
 A React (Vite) front-end demo of a clinic / small-hospital management system.
 All data is generated in the browser (no backend) and saved to `localStorage`.

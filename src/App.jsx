@@ -180,7 +180,7 @@ export default function App() {
       <aside className={'side' + (menu ? ' open' : '')}>
         <div className="side-brand">
           <svg width="28" height="28" viewBox="0 0 46 46"><rect width="46" height="46" rx="11" fill="#2563eb" /><path d="M19 11h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff" /></svg>
-          <div><b>CareWell</b><div className="small">Clinic suite</div></div>
+          <div><b>OneSyncERP</b><div className="small">Clinic</div></div>
           <button className="btn ghost sm icon menu-x" onClick={() => setMenu(false)} aria-label="Close menu"><X size={18} /></button>
         </div>
         <nav className="side-nav">

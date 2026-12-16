@@ -165,7 +165,7 @@ export function makeSeed() {
   const dow = (s) => new Date(s + 'T00:00:00').getDay();
 
   const clinic = {
-    name: 'CareWell Multispeciality Clinic',
+    name: 'OneSyncERP Clinic',
     tagline: 'Compassionate care • Modern medicine',
     address: '12, Sai Nagar Road, Rahata, Maharashtra 423107',
     phone: '+91 98765 43210',
