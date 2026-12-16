@@ -244,6 +244,11 @@ textarea.inp { resize: vertical; min-height: 64px; }
   .rx-head { display: none; }
 }
 
+.sheet-wish { text-align: center; font-weight: 700; color: #0a6e66; font-size: 13px; margin-top: 10px; letter-spacing: .02em; }
+.blank-area { flex: 1; min-height: 150mm; }
+.blank-area.ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 9mm, #d5dde3 9mm, #d5dde3 calc(9mm + 1px)); }
+.print-bar label { color: #fff; cursor: pointer; }
+
 @media print {
   @page { size: A4; margin: 0; }
   html, body { background: #fff !important; height: auto !important; overflow: visible !important; }

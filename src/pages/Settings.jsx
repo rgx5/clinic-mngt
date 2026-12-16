@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Save, RotateCcw, Printer } from 'lucide-react';
+import { Save, RotateCcw, Printer, FileText } from 'lucide-react';
 import { useStore } from '../store';
 import { PageHead, Field } from '../components/ui';
 
@@ -23,6 +23,7 @@ export default function Settings() {
             <Field label="Email"><input className="inp" value={f.email} onChange={(e) => set('email', e.target.value)} /></Field>
             <Field label="Registration no."><input className="inp" value={f.regNo} onChange={(e) => set('regNo', e.target.value)} /></Field>
             <Field label="Working hours"><input className="inp" value={f.hours} onChange={(e) => set('hours', e.target.value)} /></Field>
+            <Field label="Footer message (e.g. Get well soon)" full><input className="inp" value={f.wellWish ?? ''} onChange={(e) => set('wellWish', e.target.value)} placeholder="Get well soon! Wishing you good health." /></Field>
             <Field label="Print footer note" full><textarea className="inp" value={f.footer} onChange={(e) => set('footer', e.target.value)} /></Field>
             <Field label="Letterhead" full>
               <label className="flex gap8 items-c"><input type="checkbox" checked={f.showLetterhead} onChange={(e) => set('showLetterhead', e.target.checked)} /> Print clinic letterhead (untick if you print on pre-printed stationery – a blank header space is kept)</label>
@@ -30,6 +31,7 @@ export default function Settings() {
           </div>
           <div className="flex gap8 mt16">
             <button className="btn primary" onClick={() => { updateClinic(f); toast('Clinic settings saved'); }}><Save size={16} /> Save</button>
+            <button className="btn teal" onClick={() => { updateClinic(f); open('print', { kind: 'blank' }); }}><FileText size={16} /> Print blank letterhead (A4)</button>
             {sample && <button className="btn" onClick={() => { updateClinic(f); open('print', { kind: 'rx', visit: sample }); }}><Printer size={16} /> Save & preview A4 prescription</button>}
           </div>
         </div>

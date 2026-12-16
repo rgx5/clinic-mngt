@@ -173,6 +173,7 @@ export function makeSeed() {
     regNo: 'MH/CL/2021/04567',
     hours: 'Mon–Sat 9:00 AM – 8:00 PM',
     footer: 'This is a computer generated document. Valid without signature unless stated otherwise.',
+    wellWish: 'Get well soon! Wishing you good health.',
     showLetterhead: true,
   };
 

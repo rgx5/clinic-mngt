@@ -41,6 +41,7 @@ export default function PatientProfile({ id }) {
           <div className="flex gap8 wrap">
             <button className="btn primary" onClick={() => open('book', { patientId: id })}><CalendarPlus size={16} /> Book</button>
             <button className="btn" onClick={() => open('newInvoice', { patientId: id })}><Receipt size={16} /> Invoice</button>
+            <button className="btn soft-green" onClick={() => open('print', { kind: 'blank', patientId: id })}><FileText size={16} /> Blank Rx paper</button>
             <button className="btn" onClick={() => open('print', { kind: 'summary', patientId: id })}><Printer size={16} /> Case summary</button>
             <button className="btn" onClick={() => open('cert', { patientId: id })}><FileText size={16} /> Certificate</button>
             <button className="btn" onClick={() => open('register', { patient: p })}><Pencil size={16} /></button>

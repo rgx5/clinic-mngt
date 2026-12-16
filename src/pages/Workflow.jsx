@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserPlus, Footprints, LogIn, Send, FlaskConical, TestTube, ClipboardCheck, Printer, Receipt, ArrowRight, Stethoscope } from 'lucide-react';
+import { FileText, UserPlus, Footprints, LogIn, Send, FlaskConical, TestTube, ClipboardCheck, Printer, Receipt, ArrowRight, Stethoscope } from 'lucide-react';
 import { useStore, go } from '../store';
 import { PageHead, Badge, Avatar } from '../components/ui';
 import { ResultsModal, NewOrderModal } from './Lab';
@@ -50,6 +50,7 @@ export default function Workflow() {
   return (
     <>
       <PageHead title="Reception workflow" sub="Register → check in → send to doctor → lab → report → bill. One click moves each patient to the next step.">
+        <button className="btn soft-green" onClick={() => open('print', { kind: 'blank' })}><FileText size={16} /> Blank Rx paper</button>
         <button className="btn teal" onClick={() => open('register')}><UserPlus size={16} /> Register patient</button>
         <button className="btn amber" onClick={() => open('book', { walkIn: true })}><Footprints size={16} /> Walk-in</button>
         <button className="btn primary" onClick={() => open('book')}>Book appointment</button>
@@ -70,6 +71,7 @@ export default function Workflow() {
             <ApptCard key={a.id} a={a}>
               <button className="btn sm purple" onClick={() => { setApptStatus(a.id, 'In Consultation'); toast(`${pt(a.patientId).name} sent to ${dr(a.doctorId).name}`); }}><Send size={14} /> Send to doctor</button>
               <button className="btn sm teal" onClick={() => setLabFor(a.patientId)}><FlaskConical size={14} /> Send to lab</button>
+              <button className="btn sm soft-green" title="Print blank letterhead paper for this patient" onClick={() => open('print', { kind: 'blank', patientId: a.patientId })}><FileText size={14} /> Rx paper</button>
             </ApptCard>
           ))}
         </Col>
