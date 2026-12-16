@@ -115,7 +115,7 @@ export function StoreProvider({ children }) {
       },
       patchAppt: (id, patch) => upd('appointments', id, patch),
       setApptStatus(id, status) {
-        upd('appointments', id, status === 'Checked-in' ? { status, checkedInAt: nowTime() } : { status });
+        upd('appointments', id, status === 'Checked-in' ? { status, checkedInAt: nowTime() } : status === 'In Consultation' ? { status, startedAt: nowTime() } : { status });
       },
       saveConsultation(f) {
         const d = ref.current;

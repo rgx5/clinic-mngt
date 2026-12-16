@@ -377,3 +377,7 @@ textarea.inp { resize: vertical; min-height: 64px; }
 .dtbl th, .tbl th { background: #f8f6f2; }
 @media (max-width: 1100px) { .drow2, .drow3 { grid-template-columns: 1fr; } }
 .dpanel .chart { max-height: none; }
+.frow { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-top: 1px solid #efece6; }
+.dotl { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+.dotl::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #9aa0ab; }
+.dotl.busy::before { background: #7c3aed; } .dotl.free::before { background: #0f7b55; }
