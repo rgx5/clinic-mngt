@@ -1,5 +1,5 @@
 :root {
-  --bg: #f3f6f9; --card: #fff; --ink: #14212b; --mute: #64748b; --line: #e3e9ef;
+  --bg: #f4f2ee; --card: #fff; --ink: #14212b; --mute: #64748b; --line: #e6e2da;
   --pri: #1e3a8a; --pri-d: #172e6e; --pri-l: #e8edf9; --dark: #0f172a;
   --blue: #2563eb; --amber: #b45309; --red: #dc2626; --green: #15803d; --purple: #7c3aed;
 }
@@ -354,3 +354,26 @@ textarea.inp { resize: vertical; min-height: 64px; }
 .fcol-s { background: #fff; border-bottom: 0; padding-top: 0; }
 .fcard { background: #fafbfd; }
 .qcard, .bed { box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+
+/* ---------- dashboard v2 (ledger-style) ---------- */
+.kstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
+.kcell { padding: 18px 24px; border-left: 1px solid var(--line); }
+.kcell:first-child { border-left: 0; }
+.kc-l { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: #5b6270; font-weight: 600; }
+.kc-v { font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 2px; line-height: 1.15; }
+.kc-v.red, .kc-s.red { color: #c62d3a; }
+.kc-s { font-size: 13px; color: var(--mute); }
+.drow2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 20px; margin-bottom: 20px; }
+.drow3 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
+.dpanel { border-radius: 12px; box-shadow: none; }
+.dpanel-h { padding: 14px 20px; }
+.arow { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #efece6; color: #9aa0ab; }
+.arow.hot { color: var(--ink); cursor: pointer; } .arow.hot:hover { background: #faf8f4; }
+.abadge { min-width: 24px; height: 24px; border-radius: 6px; background: #f2f0eb; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #8a909b; }
+.arow.hot .abadge { background: #fdecc8; color: #8a5300; }
+.krow { display: flex; justify-content: space-between; gap: 12px; padding: 11px 20px; border-top: 1px solid #efece6; color: #4b5260; }
+.krow b { color: var(--ink); font-weight: 600; }
+.drow3 .dside { gap: 20px; }
+.dtbl th, .tbl th { background: #f8f6f2; }
+@media (max-width: 1100px) { .drow2, .drow3 { grid-template-columns: 1fr; } }
+.dpanel .chart { max-height: none; }
