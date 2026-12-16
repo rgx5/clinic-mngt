@@ -45,7 +45,7 @@ export default function Billing() {
             <tbody>
               {rows.slice(0, 80).map((i) => (
                 <tr key={i.id} className="click" onClick={() => open('invoice', { invoiceId: i.id })}>
-                  <td><b>{i.no}</b></td>
+                  <td className="nowrap"><b>{i.no}</b></td>
                   <td className="nowrap">{fmtDate(i.date)}</td>
                   <td><div className="cell-p"><Avatar name={i.who} size={28} /><span>{i.who}</span></div></td>
                   <td className="small muted">{i.items.map((x) => x.desc).join(', ').slice(0, 46)}</td>

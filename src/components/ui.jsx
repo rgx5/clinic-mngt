@@ -76,14 +76,11 @@ export const Empty = ({ icon: Icon, title, text, children }) => (
   </div>
 );
 
-export const Stat = ({ label, value, sub, icon: Icon, tone = 'teal' }) => (
+export const Stat = ({ label, value, sub, tone = 'teal' }) => (
   <div className="kpi">
-    <div className={'kpi-i ' + tone}>{Icon && <Icon size={20} />}</div>
-    <div>
-      <div className="kpi-l">{label}</div>
-      <div className="kpi-v">{value}</div>
-      {sub && <div className="small muted">{sub}</div>}
-    </div>
+    <div className="kpi-l"><i className={'kdot ' + tone} />{label}</div>
+    <div className="kpi-v">{value}</div>
+    {sub && <div className="small muted">{sub}</div>}
   </div>
 );
 
