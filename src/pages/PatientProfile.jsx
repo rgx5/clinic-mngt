@@ -88,6 +88,8 @@ export default function PatientProfile({ id }) {
                 <span>Height / Wt</span><span>{p.height || '—'} cm / {p.weight || '—'} kg</span>
                 <span>Email</span><span>{p.email || '—'}</span>
                 <span>Emergency</span><span>{p.emergency || '—'}</span>
+                <span>ABHA ID</span><span>{p.abhaId || '—'}</span>
+                <span>Consent</span><span>{p.consent?.data ? 'Records stored' : 'Not recorded'}{p.consent?.messages ? ' · Messages OK' : ' · No messages'}</span>
                 <span>Registered</span><span>{fmtDate(p.registeredOn)}</span>
               </div>
             </div>

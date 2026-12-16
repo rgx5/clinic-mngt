@@ -59,7 +59,7 @@ export default function Consultation({ apptId }) {
 }
 
 function ConsultForm({ appt }) {
-  const { data, pt, dr, saveConsultation, toast, open } = useStore();
+  const { data, pt, dr, saveConsultation, saveTemplate, deleteTemplate, toast, open } = useStore();
   const p = pt(appt.patientId);
   const d = dr(appt.doctorId);
   const past = data.visits.filter((v) => v.patientId === p.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -71,16 +71,17 @@ function ConsultForm({ appt }) {
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
   const setV = (k, v) => setF((x) => ({ ...x, vitals: { ...x.vitals, [k]: v } }));
 
-  const dxList = useMemo(() => {
-    const seen = new Map();
-    data.visits.filter((v) => v.doctorId === d.id).forEach((v) => seen.set(v.diagnosis, (seen.get(v.diagnosis) || 0) + 1));
-    return [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map((x) => x[0]);
-  }, [data.visits, d.id]);
-
-  const applyTemplate = (dx) => {
-    const v = [...data.visits].filter((x) => x.diagnosis === dx).sort((a, b) => b.date.localeCompare(a.date))[0];
-    setF((x) => ({ ...x, diagnosis: dx, rx: v ? v.rx.map((r) => ({ ...r })) : x.rx, tests: v ? [...v.tests] : x.tests, advice: v?.advice || x.advice }));
-    toast('Template applied – review before saving');
+  const templates = data.templates || [];
+  const applyTemplate = (t) => {
+    setF((x) => ({ ...x, diagnosis: t.diagnosis, rx: t.rx.map((r) => ({ ...r })), tests: [...t.tests], advice: t.advice || x.advice }));
+    toast(`“${t.name}” applied – review before saving`);
+  };
+  const saveAsTemplate = () => {
+    const rx = f.rx.filter((r) => r.medicine.trim());
+    if (!f.diagnosis.trim() || !rx.length) return toast('Add a diagnosis and at least one medicine first', 'warn');
+    if (templates.some((t) => t.name.toLowerCase() === f.diagnosis.trim().toLowerCase())) return toast('A template with this name already exists', 'warn');
+    saveTemplate({ name: f.diagnosis.trim(), diagnosis: f.diagnosis.trim(), rx, tests: f.tests, advice: f.advice });
+    toast('Saved as prescription template');
   };
   const toggleTest = (id) => set('tests', f.tests.includes(id) ? f.tests.filter((t) => t !== id) : [...f.tests, id]);
   const draft = () => ({ ...f, id: '', patientId: p.id, doctorId: d.id, date: today() });
@@ -135,7 +136,13 @@ function ConsultForm({ appt }) {
           <Field label="Examination findings" full><textarea className="inp" value={f.exam} onChange={(e) => set('exam', e.target.value)} placeholder="General condition, systemic examination…" /></Field>
           <Field label="Diagnosis" req full>
             <input className="inp" value={f.diagnosis} onChange={(e) => set('diagnosis', e.target.value)} placeholder="e.g. Viral fever" />
-            {dxList.length > 0 && <div className="flex gap8 wrap mt8 small items-c"><span className="muted">Quick templates:</span>{dxList.map((x) => <button key={x} className="pill" onClick={() => applyTemplate(x)}>{x}</button>)}</div>}
+            <div className="flex gap8 wrap mt8 small items-c">
+              <span className="muted">Rx templates:</span>
+              {templates.map((t) => (
+                <span key={t.id} className="tpl"><button className="pill" onClick={() => applyTemplate(t)}>{t.name}</button><button className="tpl-x" title="Delete template" onClick={() => deleteTemplate(t.id)}>×</button></span>
+              ))}
+              <button className="btn sm soft-green" onClick={saveAsTemplate}>+ Save current as template</button>
+            </div>
           </Field>
         </div>
       </div>

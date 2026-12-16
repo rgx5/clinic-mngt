@@ -2,7 +2,7 @@ import React, { createContext, useContext, useRef, useState, useEffect, useMemo,
 import { makeSeed } from './seed';
 import { nid, today, nowTime, diffDays } from './utils';
 
-const KEY = 'carewell-hms-demo-v1';
+const KEY = 'onesync-erp-clinic-v2';
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 
@@ -40,6 +40,8 @@ export function StoreProvider({ children }) {
   const [data, setData] = useState(() => init?.data || makeSeed());
   const ref = useRef(data);
   const [session, setSession] = useState(init?.session || null);
+  const sessRef = useRef(session);
+  sessRef.current = session;
   const [toasts, setToasts] = useState([]);
   const [modals, setModals] = useState([]);
 
@@ -48,7 +50,21 @@ export function StoreProvider({ children }) {
     setData(next);
   }, []);
 
+  // keep several tabs (e.g. reception + waiting-room TV) in sync
   useEffect(() => {
+    const f = (e) => {
+      if (e.key !== KEY || !e.newValue) return;
+      try {
+        const n = JSON.parse(e.newValue);
+        if (n?.data) { ref.current = n.data; setData(n.data); }
+      } catch (err) {}
+    };
+    window.addEventListener('storage', f);
+    return () => window.removeEventListener('storage', f);
+  }, []);
+
+  useEffect(() => {
+    if (window.location.hash.startsWith('#/display')) return; // the TV screen is read-only
     try {
       localStorage.setItem(KEY, JSON.stringify({ data, session }));
     } catch (e) {}
@@ -96,7 +112,7 @@ export function StoreProvider({ children }) {
       };
     };
 
-    return {
+    const raw = {
       addPatient(p) {
         const d = ref.current;
         const n = d.patients.reduce((m, x) => Math.max(m, parseInt(x.uhid.replace('CW-', '')) || 1000), 1000) + 1;
@@ -115,7 +131,7 @@ export function StoreProvider({ children }) {
       },
       patchAppt: (id, patch) => upd('appointments', id, patch),
       setApptStatus(id, status) {
-        upd('appointments', id, status === 'Checked-in' ? { status, checkedInAt: nowTime() } : { status });
+        upd('appointments', id, status === 'Checked-in' ? { status, checkedInAt: nowTime() } : status === 'In Consultation' ? { status, startedAt: nowTime() } : { status });
       },
       saveConsultation(f) {
         const d = ref.current;
@@ -233,7 +249,68 @@ export function StoreProvider({ children }) {
       resetDemo() {
         commit(makeSeed());
       },
+      saveTemplate(t) {
+        const d = ref.current;
+        commit({ ...d, templates: [...(d.templates || []), { ...t, id: nid(d.templates || [], 'tp') }] });
+      },
+      deleteTemplate(id) {
+        const d = ref.current;
+        commit({ ...d, templates: (d.templates || []).filter((x) => x.id !== id) });
+      },
+      addClaim(c) {
+        const d = ref.current;
+        const claim = { status: 'Draft', note: '', date: today(), ...c, id: nid(d.claims || [], 'c') };
+        commit({ ...d, claims: [...(d.claims || []), claim] });
+        return claim;
+      },
+      updateClaim: (id, patch) => upd('claims', id, patch),
+      logMessage(m) {
+        const d = ref.current;
+        commit({ ...d, messages: [{ id: 'm' + Date.now() + Math.floor(Math.random() * 99), at: new Date().toISOString(), ...m }, ...(d.messages || [])].slice(0, 500) });
+      },
+      addExpense(e) {
+        const d = ref.current;
+        commit({ ...d, expenses: [...(d.expenses || []), { ...e, amount: Number(e.amount), id: nid(d.expenses || [], 'e') }] });
+      },
+      deleteExpense(id) {
+        const d = ref.current;
+        commit({ ...d, expenses: (d.expenses || []).filter((x) => x.id !== id) });
+      },
+      restoreBackup(obj) {
+        commit(obj);
+      },
     };
+
+    // every change is written to the audit trail (who / what / when)
+    const LABEL = {
+      addPatient: 'Registered patient', updatePatient: 'Edited patient', addAppointment: 'Booked appointment', patchAppt: 'Edited appointment',
+      setApptStatus: 'Appointment status', saveConsultation: 'Completed consultation', createLabOrder: 'Created lab order', updateLabOrder: 'Updated lab order',
+      createInvoice: 'Created invoice', addPayment: 'Recorded payment', addMedicine: 'Added medicine', updateMedicine: 'Edited medicine', restock: 'Added stock',
+      dispense: 'Pharmacy sale', admit: 'Admitted patient', discharge: 'Discharged patient', addDoctor: 'Added doctor', updateDoctor: 'Edited doctor',
+      updateClinic: 'Changed clinic settings', addDocument: 'Uploaded document', saveTemplate: 'Saved Rx template', deleteTemplate: 'Deleted Rx template',
+      addClaim: 'Created insurance claim', updateClaim: 'Updated insurance claim', addExpense: 'Added expense', deleteExpense: 'Deleted expense',
+      restoreBackup: 'Restored backup', resetDemo: 'Reset demo data',
+    };
+    const detail = (name, args) => {
+      const x = args[0];
+      if (name === 'setApptStatus') return `${x} → ${args[1]}`;
+      if (typeof x === 'string') return x;
+      return x?.name || x?.desc || x?.payer || x?.patientId || x?.no || '';
+    };
+    const wrapped = {};
+    Object.keys(raw).forEach((k) => {
+      wrapped[k] = (...args) => {
+        const r = raw[k](...args);
+        if (LABEL[k]) {
+          const d = ref.current;
+          const who = sessRef.current;
+          const entry = { id: Date.now() + Math.random(), at: new Date().toISOString(), user: who?.name || 'Patient portal', role: who?.role || 'Public', action: LABEL[k], detail: String(detail(k, args) || '') };
+          commit({ ...d, audit: [entry, ...(d.audit || [])].slice(0, 500) });
+        }
+        return r;
+      };
+    });
+    return wrapped;
   }, [commit]);
 
   const value = {

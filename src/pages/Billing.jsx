@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Receipt, IndianRupee, AlertCircle, FileText, Plus, Search, Printer, Download } from 'lucide-react';
 import { useStore } from '../store';
-import { PageHead, Stat, Badge, Avatar, Empty } from '../components/ui';
+import { PageHead, Stat, Badge, Avatar, Empty, Tabs } from '../components/ui';
+import Claims from './Claims';
 import { today, addDays, fmtDate, inr, invTotals, downloadCSV } from '../utils';
 
 export default function Billing() {
   const { data, pt, open } = useStore();
   const [q, setQ] = useState('');
   const [f, setF] = useState('All');
+  const [tab, setTab] = useState('invoices');
   const T = today();
   const rows = data.invoices
     .map((i) => ({ ...i, t: invTotals(i), who: i.patientId ? pt(i.patientId)?.name : i.customer || 'Walk-in' }))
@@ -28,6 +30,8 @@ export default function Billing() {
         <button className="btn" onClick={exportCsv}><Download size={16} /> Export CSV</button>
         <button className="btn primary" onClick={() => open('newInvoice')}><Plus size={16} /> New invoice</button>
       </PageHead>
+      <Tabs tabs={[['invoices', 'Invoices'], ['claims', 'Insurance & TPA claims']]} value={tab} onChange={setTab} />
+      {tab === 'claims' ? <Claims /> : <>
       <div className="kpis">
         <Stat icon={IndianRupee} label="Collected today" value={inr(todayC)} sub={modes.map(([m, v]) => `${m} ${inr(v)}`).join(' · ')} tone="green" />
         <Stat icon={Receipt} label="Collected this month" value={inr(monthC)} tone="teal" />
@@ -45,7 +49,7 @@ export default function Billing() {
             <tbody>
               {rows.slice(0, 80).map((i) => (
                 <tr key={i.id} className="click" onClick={() => open('invoice', { invoiceId: i.id })}>
-                  <td><b>{i.no}</b></td>
+                  <td className="nowrap"><b>{i.no}</b></td>
                   <td className="nowrap">{fmtDate(i.date)}</td>
                   <td><div className="cell-p"><Avatar name={i.who} size={28} /><span>{i.who}</span></div></td>
                   <td className="small muted">{i.items.map((x) => x.desc).join(', ').slice(0, 46)}</td>
@@ -62,6 +66,7 @@ export default function Billing() {
         </div>
         {rows.length > 80 && <div className="small muted center" style={{ padding: 10 }}>Showing latest 80 of {rows.length} invoices</div>}
       </div>
+      </>}
     </>
   );
 }

@@ -1,9 +1,9 @@
 import React from 'react';
 
-export function Bars({ data, height = 180, color = 'var(--pri)', fmt = (v) => v, showEvery }) {
+export function Bars({ data, height = 180, color = 'var(--pri)', fmt = (v) => v, showEvery, width }) {
   const n = data.length;
-  const W = Math.max(n * 30, 380);
-  const fs = Math.max(11, W / 40);
+  const W = width || Math.max(n * 30, 380);
+  const fs = width ? 12 : Math.max(11, W / 40);
   const H = height;
   const pt = 24, pb = 26, pl = 8, pr = 8;
   const max = Math.max(...data.map((d) => d.value), 1);

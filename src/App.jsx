@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse, Workflow as WorkflowIcon } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, Stethoscope, FlaskConical, Pill, Receipt, BedDouble, Contact, BarChart3, Settings as Cog, Menu, Search, UserPlus, LogOut, ShieldCheck, Headset, HeartPulse, Workflow as WorkflowIcon, Plus, Wallet, ScrollText, MessageCircle, CalendarPlus, Footprints, ChevronDown, X } from 'lucide-react';
 import { useStore, useRoute, go } from './store';
 import { fmtDay, today, calcAge } from './utils';
-import { Avatar } from './components/ui';
+import { Avatar, BrandMark } from './components/ui';
 import { RegisterModal, BookModal, NewInvoiceModal, InvoiceDetailModal, CertModal } from './components/Modals';
 import PrintModal from './components/Print';
 import Workflow from './pages/Workflow';
+import Display from './pages/Display';
+import Comms from './pages/Comms';
+import Portal from './pages/Portal';
+import Expenses from './pages/Expenses';
+import Audit from './pages/Audit';
 import Dashboard from './pages/Dashboard';
 import Patients from './pages/Patients';
 import PatientProfile from './pages/PatientProfile';
@@ -25,6 +30,7 @@ const NAV = [
     ['dashboard', 'Dashboard', LayoutDashboard, ALL],
     ['workflow', 'Workflow', WorkflowIcon, ['Admin', 'Receptionist']],
     ['patients', 'Patients', Users, ALL],
+    ['comms', 'Messages', MessageCircle, ['Admin', 'Receptionist']],
     ['appointments', 'Appointments', CalendarDays, ALL],
   ]],
   ['Clinical', [
@@ -35,10 +41,12 @@ const NAV = [
   ['Operations', [
     ['pharmacy', 'Pharmacy', Pill, ['Admin', 'Receptionist']],
     ['billing', 'Billing', Receipt, ['Admin', 'Receptionist']],
+    ['expenses', 'Expenses', Wallet, ['Admin', 'Receptionist']],
     ['doctors', 'Doctors', Contact, ['Admin', 'Receptionist']],
   ]],
   ['Management', [
     ['reports', 'Reports', BarChart3, ['Admin']],
+    ['audit', 'Audit log', ScrollText, ['Admin']],
     ['settings', 'Settings', Cog, ['Admin']],
   ]],
 ];
@@ -53,7 +61,7 @@ function Login() {
   return (
     <div className="login">
       <div className="login-l">
-        <div className="flex gap12 items-c"><svg width="52" height="52" viewBox="0 0 46 46"><circle cx="23" cy="23" r="22" fill="#0e8f84" /><path d="M19 11h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff" /></svg><b style={{ color: '#fff', fontSize: 20 }}>{data.clinic.name}</b></div>
+        <div className="flex gap12 items-c"><BrandMark size={52} /><b style={{ color: '#fff', fontSize: 20 }}>OneSyncERP Clinic</b></div>
         <h1>One desk for your whole clinic.</h1>
         <p style={{ maxWidth: 440, fontSize: 16 }}>Reception queue, patient records, consultations, lab, pharmacy, billing and IPD – with A4 prescriptions, lab reports, invoices and discharge summaries ready to print.</p>
         <div className="flex gap8 wrap"><span className="chip">OPD</span><span className="chip">IPD</span><span className="chip">Lab</span><span className="chip">Pharmacy</span><span className="chip">Billing</span></div>
@@ -68,6 +76,7 @@ function Login() {
               <span><b>{r.role}</b><div className="small muted">{r.text}</div></span>
             </button>
           ))}
+          <button className="btn mt16" style={{ width: '100%', justifyContent: 'center' }} onClick={() => go('/portal')}>Patient portal / online booking →</button>
           <p className="small muted mt16">Demo data resets every day. Changes you make are saved in this browser only.</p>
         </div>
       </div>
@@ -102,6 +111,30 @@ function GlobalSearch() {
   );
 }
 
+function NewMenu() {
+  const { open, session } = useStore();
+  const [on, setOn] = useState(false);
+  const money = session.role !== 'Doctor';
+  const items = [
+    [UserPlus, 'Register patient', () => open('register')],
+    [CalendarPlus, 'Book appointment', () => open('book')],
+    [Footprints, 'Walk-in token', () => open('book', { walkIn: true })],
+    ...(money ? [[Receipt, 'New invoice', () => open('newInvoice')]] : []),
+  ];
+  return (
+    <div className="menu-wrap" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOn(false)}>
+      <button className="btn primary" onClick={() => setOn(!on)}><Plus size={16} /> New <ChevronDown size={14} /></button>
+      {on && (
+        <div className="menu">
+          {items.map(([Icon, label, fn]) => (
+            <button key={label} onClick={() => { setOn(false); fn(); }}><Icon size={16} /> {label}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ModalHost() {
   const { modals, close } = useStore();
   const noop = () => {};
@@ -125,6 +158,8 @@ export default function App() {
   const route = useRoute();
   const [menu, setMenu] = useState(false);
   useEffect(() => setMenu(false), [route.join('/')]);
+  if (route[0] === 'display') return <Display />;
+  if (route[0] === 'portal') return <><Portal /><ModalHost /></>;
   if (!session) return <Login />;
 
   const page = route[0] || 'dashboard';
@@ -135,6 +170,9 @@ export default function App() {
   switch (cur) {
     case 'patients': view = route[1] ? <PatientProfile id={route[1]} /> : <Patients />; break;
     case 'workflow': view = <Workflow />; break;
+    case 'expenses': view = <Expenses />; break;
+    case 'audit': view = <Audit />; break;
+    case 'comms': view = <Comms />; break;
     case 'appointments': view = <Appointments />; break;
     case 'consult': view = <Consultation apptId={route[1]} />; break;
     case 'lab': view = <Lab />; break;
@@ -147,26 +185,43 @@ export default function App() {
     default: view = <Dashboard />;
   }
 
+  const groups = NAV.map(([title, items]) => [title, items.filter((i) => i[3].includes(session.role))]).filter(([, items]) => items.length);
+  const label = (groups.flatMap(([, i]) => i).find((i) => i[0] === cur) || [])[1];
+
   return (
     <div className="app">
-      <header className="topnav">
-        <div className="tn-row">
-          <div className="brand">
-            <svg width="26" height="26" viewBox="0 0 46 46"><rect width="46" height="46" rx="10" fill="#1e3a8a" /><path d="M19 11h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff" /></svg>
-            <b>CareWell</b>
-          </div>
-          <nav className="nav">
-            {NAV.flatMap(([, items]) => items).filter((i) => i[3].includes(session.role)).map(([k, label]) => (
-              <a key={k} className={cur === k ? 'on' : ''} onClick={() => go('/' + k)}>{label}</a>
-            ))}
-          </nav>
-          <div className="grow" />
-          <GlobalSearch />
-          <span className="muted small hide-m">{session.name} · {session.role}</span>
-          <button className="btn ghost sm icon" title="Switch role" onClick={() => { setSession(null); }}><LogOut size={17} /></button>
+      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
+      <aside className={'side' + (menu ? ' open' : '')}>
+        <div className="side-brand">
+          <BrandMark size={32} />
+          <div><b>OneSyncERP</b><div className="small">Clinic</div></div>
+          <button className="btn ghost sm icon menu-x" onClick={() => setMenu(false)} aria-label="Close menu"><X size={18} /></button>
         </div>
-      </header>
-      <main className="content">{view}</main>
+        <nav className="side-nav">
+          {groups.map(([title, items]) => (
+            <div key={title} className="side-grp">
+              <div className="side-t">{title}</div>
+              {items.map(([k, name, Icon]) => (
+                <a key={k} className={cur === k ? 'on' : ''} onClick={() => go('/' + k)}><Icon size={17} /> {name}</a>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="side-user">
+          <Avatar name={session.name} size={32} />
+          <div className="grow"><b>{session.name}</b><div className="small">{session.role}</div></div>
+          <button className="btn ghost sm icon" title="Sign out" onClick={() => setSession(null)}><LogOut size={16} /></button>
+        </div>
+      </aside>
+      <div className="main">
+        <header className="topbar">
+          <button className="btn ghost icon menu-btn" onClick={() => setMenu(true)} aria-label="Menu"><Menu size={20} /></button>
+          <div className="crumb">{label}</div>
+          <GlobalSearch />
+          <NewMenu />
+        </header>
+        <main className="content">{view}</main>
+      </div>
       <ModalHost />
       <div className="toasts">{toasts.map((t) => <div key={t.id} className={'toast ' + t.tone}>{t.msg}</div>)}</div>
     </div>
