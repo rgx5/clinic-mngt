@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer, X } from 'lucide-react';
 import { useStore } from '../store';
+import RxPad from './RxPad';
 import { fmtDate, inr, calcAge, invTotals, flagOf, rangeText, numberToWords, diffDays, today, iso } from '../utils';
 
 const Logo = () => (
@@ -199,23 +200,8 @@ function RxSheet({ visit, medsOnly }) {
   );
 }
 
-function BlankSheet({ patientId, lines, patientStrip }) {
-  const { pt } = useStore();
-  const p = patientId ? pt(patientId) : null;
-  return (
-    <Sheet>
-      {patientStrip && (
-        <div className="pbox">
-          <div>
-            <b className="pn">{p ? p.name : 'Name: ______________________________'}</b>
-            <div>{p ? `${calcAge(p.dob)} yrs / ${p.gender} · UHID: ${p.uhid}` : 'Age / Sex: ______________   UHID: ______________'}</div>
-          </div>
-          <div className="pbox-r"><span>Date:</span> <b>{fmtDate(today())}</b></div>
-        </div>
-      )}
-      <div className={'blank-area' + (lines ? ' ruled' : '')} />
-    </Sheet>
-  );
+function BlankSheet({ doctor, patient }) {
+  return <RxPad doctor={doctor} patient={patient} />;
 }
 
 function LabSheet({ order }) {
@@ -596,8 +582,11 @@ export default function PrintModal({ kind, onClose, ...pl }) {
   const { data, toast } = useStore();
   const [zoom, setZoom] = useState(1);
   const [medsOnly, setMedsOnly] = useState(false);
-  const [lines, setLines] = useState(false);
-  const [strip, setStrip] = useState(true);
+  const [prefill, setPrefill] = useState(true);
+  const [docId, setDocId] = useState(() => {
+    const a = pl.patientId && data.appointments.find((x) => x.patientId === pl.patientId && x.date === today() && !['Cancelled', 'No-show'].includes(x.status));
+    return pl.doctorId || a?.doctorId || data.doctors[0].id;
+  });
   useEffect(() => {
     const f = () => setZoom(Math.min(1, (window.innerWidth - 20) / 794));
     f();
@@ -607,7 +596,7 @@ export default function PrintModal({ kind, onClose, ...pl }) {
   let title = 'Print preview';
   let body = null;
   if (kind === 'rx') { title = 'Prescription'; body = <RxSheet visit={pl.visit} medsOnly={medsOnly} />; }
-  if (kind === 'blank') { title = 'Blank letterhead paper'; body = <BlankSheet patientId={pl.patientId} lines={lines} patientStrip={strip} />; }
+  if (kind === 'blank') { title = 'Prescription pad'; body = <BlankSheet doctor={data.doctors.find((x) => x.id === docId)} patient={prefill && pl.patientId ? data.patients.find((x) => x.id === pl.patientId) : null} />; }
   if (kind === 'lab') { const o = data.labOrders.find((x) => x.id === pl.orderId); title = 'Lab report ' + o.no; body = <LabSheet order={o} />; }
   if (kind === 'invoice') { const i = data.invoices.find((x) => x.id === pl.invoiceId); title = 'Invoice ' + i.no; body = <InvoiceSheet inv={i} />; }
   if (kind === 'discharge') { const a = data.admissions.find((x) => x.id === pl.admissionId); title = 'Discharge summary'; body = <DischargeSheet adm={a} />; }
@@ -627,8 +616,8 @@ export default function PrintModal({ kind, onClose, ...pl }) {
         <b className="grow">{title} · A4</b>
         {kind === 'rx' && <label className="flex gap8 items-c small"><input type="checkbox" checked={medsOnly} onChange={(e) => setMedsOnly(e.target.checked)} /> Medicines only</label>}
         {kind === 'blank' && <>
-          <label className="flex gap8 items-c small"><input type="checkbox" checked={strip} onChange={(e) => setStrip(e.target.checked)} /> Patient / date strip</label>
-          <label className="flex gap8 items-c small"><input type="checkbox" checked={lines} onChange={(e) => setLines(e.target.checked)} /> Ruled lines</label>
+          <select className="inp" style={{ width: 210, padding: '5px 8px' }} value={docId} onChange={(e) => setDocId(e.target.value)}>{data.doctors.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+          {pl.patientId && <label className="flex gap8 items-c small"><input type="checkbox" checked={prefill} onChange={(e) => setPrefill(e.target.checked)} /> Pre-fill patient</label>}
         </>}
         <button className="btn primary" onClick={doPrint}>
           <Printer size={16} /> Print / Save PDF
